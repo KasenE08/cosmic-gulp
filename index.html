@@ -20,8 +20,8 @@ LAYOUT: full-screen canvas, HUD hugging safe-area corners, centred overlays */
 :root{color-scheme:dark;--ink:#eef6ff;--dim:#9fb3c8;--you:#5ff3e0;--bad:#ff5a6e;--gold:#ffd166}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overflow:hidden;background:#04121a;color:var(--ink);font:16px/1.4 Fredoka,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
-#app{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden;transform:translateZ(0);--st:env(safe-area-inset-top);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left)}
-#app.rot{transform-origin:top left;transform:rotate(90deg) translateY(-100%);--st:env(safe-area-inset-right);--sr:env(safe-area-inset-bottom);--sb:env(safe-area-inset-left);--sl:env(safe-area-inset-top)}
+#app{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden;transform:translateZ(0);--st:0px;--sr:0px;--sb:0px;--sl:0px}
+#app.rot{transform-origin:top left;transform:rotate(90deg) translateY(-100%)}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .panel{max-height:100%;overflow:auto}
 #app.short .panel h1{font-size:40px;margin-bottom:2px}#app.short .panel h2{font-size:26px}#app.short .stats{margin:10px 0 2px;gap:6px}#app.short .stats div{padding:6px 10px}#app.short .big{margin-top:10px;height:50px}#app.short .how{margin-top:8px;font-size:13px;line-height:1.5}#app.short .ov{padding:12px}#app.short .banner{top:14%}#app.short .banner b{font-size:38px}#app.short .chips{top:calc(var(--st) + 84px)}
@@ -500,8 +500,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)togglePause
 $('play').addEventListener('click',start);$('again').addEventListener('click',start);
 
 // bump VERSION and NOTES on every update; the popup shows once per new version
-const VERSION='1.5';
-const NOTES=['Game now fills the whole iPhone screen, no cut-off edges','Buttons and stats stay clear of the notch / Dynamic Island in every direction'];
+const VERSION='1.6';
+const NOTES=['Game now fills the whole iPhone screen, no cut-off edges','Removed the extra notch spacing so everything sits right at the screen edges'];
 $('ver').textContent='v'+VERSION;
 {let seen=null;try{seen=localStorage.getItem('cosmicGulp.version')}catch(e){}
   if(seen!==VERSION&&(seen!==null||best>-99)){$('updv').textContent='v'+VERSION;$('updl').innerHTML=NOTES.map(n=>'<li></li>').join('');[...$('updl').children].forEach((li,i)=>li.textContent=NOTES[i]);$('upd').hidden=false}
