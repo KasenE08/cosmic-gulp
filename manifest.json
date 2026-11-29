@@ -1,0 +1,16 @@
+{
+  "name": "Cosmic Gulp",
+  "short_name": "Cosmic Gulp",
+  "description": "Eat to grow from a speck to the multiverse.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#04121a",
+  "theme_color": "#04121a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
