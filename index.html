@@ -20,7 +20,11 @@ LAYOUT: full-screen canvas, HUD hugging safe-area corners, centred overlays */
 :root{color-scheme:dark;--ink:#eef6ff;--dim:#9fb3c8;--you:#5ff3e0;--bad:#ff5a6e;--gold:#ffd166}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#04121a;color:var(--ink);font:16px/1.4 Fredoka,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#app{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden;transform:translateZ(0)}
+#app.rot{width:100vh;height:100vw;transform-origin:top left;transform:rotate(90deg) translateY(-100%)}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.panel{max-height:100%;overflow:auto}
+#app.short .panel h1{font-size:40px;margin-bottom:2px}#app.short .panel h2{font-size:26px}#app.short .stats{margin:10px 0 2px;gap:6px}#app.short .stats div{padding:6px 10px}#app.short .big{margin-top:10px;height:50px}#app.short .how{margin-top:8px;font-size:13px;line-height:1.5}#app.short .ov{padding:12px}#app.short .banner{top:14%}#app.short .banner b{font-size:38px}#app.short .chips{top:calc(env(safe-area-inset-top) + 84px)}
 .hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) 0 calc(env(safe-area-inset-left) + 12px);display:flex;gap:10px;align-items:flex-start;pointer-events:none;z-index:2}
 .card{background:rgba(4,10,20,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:8px 12px}
 .tier{flex:1;max-width:320px}
@@ -60,6 +64,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 </style></head><body>
+<div id="app">
 <canvas id="c"></canvas>
 <div class="hud">
   <div class="card tier"><b id="tn">Speck</b><span id="ts">1.0 µm</span><div class="bar"><i id="tb"></i></div></div>
@@ -94,12 +99,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 <div class="ov" id="paused" hidden><div class="panel"><h2>Paused</h2><button class="big" id="resume">Resume</button></div></div>
 
+</div>
 <script>
 {
 const cv=document.getElementById('c'),cx=cv.getContext('2d'),$=id=>document.getElementById(id);
-let W=0,H=0;
-function resize(){const d=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
-addEventListener('resize',resize);resize();
+let W=0,H=0,ROT=false;const app=document.getElementById('app');
+function resize(){const d=Math.min(2,window.devicePixelRatio||1);ROT=innerHeight>innerWidth;W=ROT?innerHeight:innerWidth;H=ROT?innerWidth:innerHeight;app.classList.toggle('rot',ROT);app.classList.toggle('short',H<520);cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,150));resize();
+const gp=e=>ROT?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};
 
 const TIERS=[[-6,'Speck'],[-5,'Cell'],[-4,'Amoeba'],[-3,'Plankton'],[-2,'Tadpole'],[-1,'Jellyfish'],[0,'Sea Beast'],[1,'Leviathan'],[2,'Space Rock'],[3.5,'Asteroid'],[5,'Moon'],[6.3,'Planet'],[7.3,'Gas Giant'],[8.8,'Star'],[10,'Red Giant'],[11.5,'Black Hole'],[14,'Nebula'],[16.5,'Star Cluster'],[19.5,'Galaxy'],[22,'Galaxy Cluster'],[24,'Supercluster'],[26,'Observable Universe'],[27.5,'Multiverse']];
 function tierInfo(L){
@@ -263,6 +270,7 @@ function gameOver(){
 function start(){
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
   reset();S.run=true;S.lastTier=tierInfo(-6).i;
+  try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
   $('start').hidden=true;$('over').hidden=true;$('dash').hidden=false;hud();banner('Eat to grow','Go!',1.2);
 }
 
@@ -463,10 +471,10 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!S.paused)update(dt);render(now/1000);requestAnimationFrame(loop)}
 
 /* input */
-cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){mouse.on=true;mouse.x=e.clientX;mouse.y=e.clientY;return}
-  if(!joy.on){joy.on=true;joy.id=e.pointerId;joy.ox=joy.x=e.clientX;joy.oy=joy.y=e.clientY}});
-addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mouse.on=true;mouse.x=e.clientX;mouse.y=e.clientY;return}
-  if(joy.on&&e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY}},{passive:true});
+cv.addEventListener('pointerdown',e=>{const q=gp(e);if(e.pointerType==='mouse'){mouse.on=true;mouse.x=q.x;mouse.y=q.y;return}
+  if(!joy.on){joy.on=true;joy.id=e.pointerId;joy.ox=joy.x=q.x;joy.oy=joy.y=q.y}});
+addEventListener('pointermove',e=>{const q=gp(e);if(e.pointerType==='mouse'){mouse.on=true;mouse.x=q.x;mouse.y=q.y;return}
+  if(joy.on&&e.pointerId===joy.id){joy.x=q.x;joy.y=q.y}},{passive:true});
 const up=e=>{if(joy.on&&e.pointerId===joy.id)joy.on=false};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 $('dash').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dash()});
