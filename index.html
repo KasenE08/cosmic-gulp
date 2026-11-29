@@ -61,6 +61,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .how{font-size:15px;margin-top:16px;line-height:1.7;color:var(--dim)}
 .how em{font-style:normal;color:var(--bad)}
 .nb{color:var(--gold)!important;font-weight:600}
+.ver{position:absolute;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 10px);font-size:13px;color:var(--dim)}
+#upd{z-index:7}
+.upd{background:#0b1d26;border:1.5px solid rgba(95,243,224,.45);border-radius:22px;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.upd .tag{display:inline-block;font-size:14px;font-weight:600;color:#032420;background:var(--you);border-radius:999px;padding:3px 12px}
+.upd ul{text-align:left;margin:12px 0 0;padding-left:20px;color:var(--ink);font-size:15px;line-height:1.55}
+.upd .big{margin-top:16px;height:50px}
 button{cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 </style></head><body>
@@ -83,6 +89,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   <p>Start as a speck. Swallow your way to the universe, and then past it.</p>
   <div class="stats"><div><small>Best form</small><b id="sb1">None yet</b></div><div><small>Best size</small><b id="sb2">-</b></div></div>
   <button class="big" id="play">Play</button>
+  <div class="ver" id="ver"></div>
   <div class="how">Drag anywhere to move. Eat anything smaller.<br>Run from anything with a <em>red ring</em>.<br>Dash bursts forward but costs a little size.</div>
 </div></div>
 
@@ -97,6 +104,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   <button class="big" id="again">Play again</button>
 </div></div>
 
+<div class="ov" id="upd" hidden><div class="panel upd" role="dialog" aria-labelledby="updt">
+  <span class="tag" id="updv">v1.0</span>
+  <h2 id="updt" style="margin-top:10px">Game updated</h2>
+  <ul id="updl"></ul>
+  <button class="big" id="updok">Got it</button>
+</div></div>
 <div class="ov" id="paused" hidden><div class="panel"><h2>Paused</h2><button class="big" id="resume">Resume</button></div></div>
 
 </div>
@@ -486,6 +499,14 @@ $('mute').addEventListener('click',()=>{muted=!muted;$('mute').textContent=muted
 document.addEventListener('visibilitychange',()=>{if(document.hidden)togglePause(true)});
 $('play').addEventListener('click',start);$('again').addEventListener('click',start);
 
+// bump VERSION and NOTES on every update; the popup shows once per new version
+const VERSION='1.4';
+const NOTES=['New: this update popup, so you see what changed','Game now always plays horizontally','Fixed the Speck form spilling outside its outline','All 23 forms have their own look and background'];
+$('ver').textContent='v'+VERSION;
+{let seen=null;try{seen=localStorage.getItem('cosmicGulp.version')}catch(e){}
+  if(seen!==VERSION&&(seen!==null||best>-99)){$('updv').textContent='v'+VERSION;$('updl').innerHTML=NOTES.map(n=>'<li></li>').join('');[...$('updl').children].forEach((li,i)=>li.textContent=NOTES[i]);$('upd').hidden=false}
+  try{localStorage.setItem('cosmicGulp.version',VERSION)}catch(e){}}
+$('updok').addEventListener('click',()=>{$('upd').hidden=true});
 reset();showBest();requestAnimationFrame(loop);
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
